@@ -3,8 +3,11 @@ const CACHE_NAME = 'facturitas-v1'
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
+  '/favicon.png',
   '/favicon.svg',
   '/icon.svg',
+  '/logo.png',
+  '/lottie/facturitas-loader.json',
   '/manifest.webmanifest',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
