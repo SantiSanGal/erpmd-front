@@ -2,6 +2,7 @@
 export * from './single-invoice/useSingleInvoice'
 export * from './batch-invoice/useBatchInvoice'
 export * from './reports/useReports'
+export * from './invoices/useInvoiceMutations'
 export * from './common/useTheme'
 export * from './common/usePwaInstall'
 export * from './auth/useAuth'

@@ -36,24 +36,30 @@ Este documento define las directrices y estándares obligatorios para cualquier 
 - **Cero Datos Sensibles o Identificadores Personales:**
   - Los campos de texto, placeholders y estados iniciales deben usar formatos genéricos (ej. `usuario@ejemplo.com`). No incluir correos, nombres o credenciales reales quemadas en el código.
 
-## 5. Paleta de Colores Oficial (Gama Morado / Violeta / Índigo)
+## 5. Paleta de Colores Oficial (Identidad Monocromática y Logo)
 
 - **Identidad Cromática:**
-  - La paleta oficial de acentos e interacción principal de **Facturitas** se basa en la gama de **morado / violeta / índigo**.
+  - Los botones principales, contenedores de iconos y controles primarios deben seguir la identidad sobria y monocromática de la aplicación y el logo (`public/logo.png`), utilizando las variables nativas de shadcn/ui (`--primary`, `--primary-foreground`, `--card`, `--foreground`, `--muted`).
+  - Los acentos semánticos se reservan para indicadores fiscales y de estado acordes al logo (esmeralda / teal `emerald-600` / `dark:emerald-400` para IVA/éxito, `amber` para advertencias/exentas y `destructive` para eliminaciones).
 - **Modo Claro (Light Mode):**
-  - **Acento y Botones Destacados:** Violeta profundo / Púrpura (`#7c3aed` / `purple-600` / `violet-600`).
-  - **Degradados de Acción:** `from-purple-600 via-violet-600 to-indigo-600` con texto blanco.
-  - **Sombras de Acento:** `shadow-purple-600/35`.
+  - **Botones e Iconos Principales:** `bg-primary text-primary-foreground` (`oklch(0.205 0 0)` con texto blanco), consistente con `Button variant="default"`.
   - **Fondos:** `#ffffff` para tarjetas y fondo general neutro.
 - **Modo Oscuro (Dark Mode):**
-  - **Acento y Botones Destacados:** Violeta luminoso / Púrpura brillante (`#a855f7` / `#8b5cf6` / `purple-500` / `violet-400`).
-  - **Degradados de Acción:** `dark:from-purple-500 dark:via-violet-500 dark:to-indigo-500` con texto blanco.
-  - **Sombras de Acento:** `dark:shadow-purple-500/25`.
-  - **Fondos:** Carbón profundo `#09090b` (`--background`) con tarjetas en `oklch(0.205 0 0)`.
+  - **Botones e Iconos Principales:** `bg-primary text-primary-foreground` (`oklch(0.922 0 0)` con texto carbón oscuro), consistente con `Button variant="default"`.
+  - **Fondos:** Carbón profundo (`--background`) con tarjetas en `oklch(0.205 0 0)`.
 - **Prohibición de Colores Desalineados:**
-  - No usar colores desalineados con la identidad (como verdes lima estridentes) para botones centrales de acción o elementos protagónicos.
+  - No aplicar degradados morados/violetas estridentes ni colores ajenos a la identidad de la aplicación y el logo en botones de acción principales ni en iconos de cabecera de diálogos.
 
-## 6. Calidad y Verificación
+## 6. Notificaciones y Feedback con Sonner
+
+- **Obligatorio:** Todas las notificaciones de feedback al usuario (alta exitosa, edición exitosa, eliminación exitosa, errores de validación/usuario y errores del servidor) deben mostrarse mediante **Sonner** (`src/components/ui/sonner.tsx` a través del helper `src/lib/notifications.ts`).
+- **Prohibición:** No usar banners o alertas en línea que el usuario deba cerrar manualmente para notificar resultados de operaciones exitosas.
+- **Reglas de Duración y Cierre:**
+  - **Éxitos** (`notifySuccess`): desaparecen automáticamente (`duration: 4000`, sin botón de cierre).
+  - **Errores del usuario** (errores de validación/tipado o respuestas HTTP `4xx` como `400`, `404`, `422` vía `notifyUserError` / `notifyApiError`): desaparecen automáticamente con la misma duración que los éxitos (`duration: 4000`, sin botón de cierre).
+  - **Errores del servidor** (respuestas HTTP `5xx` o fallos de red/conexión vía `notifyServerError` / `notifyApiError`): permanecen visibles hasta que el usuario los cierre con el botón explícito (`duration: Infinity`, `closeButton: true`).
+
+## 7. Calidad y Verificación
 
 - Antes de dar por finalizada cualquier tarea, verificar:
   - `npm run lint` sin errores ni advertencias.

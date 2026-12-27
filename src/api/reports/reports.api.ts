@@ -2,14 +2,14 @@ import { reportsClient, getApiErrorMessage } from '../client'
 import type { InvoiceReportItem, ExportFormat } from '@/types'
 
 /**
- * Obtiene el listado de facturas en formato JSON para un mes específico (YYYY-MM).
- * Endpoint: GET /api/ocr/facturas?mes=YYYY-MM
+ * Obtiene el listado de facturas del usuario autenticado para un mes específico (YYYY-MM).
+ * Endpoint: GET /api/v1/invoicing/facturas?mes=YYYY-MM
  */
 export async function getInvoicesByMonthApi(mes: string): Promise<InvoiceReportItem[]> {
   try {
     const response = await reportsClient.get<
       InvoiceReportItem[] | { facturas?: InvoiceReportItem[]; data?: InvoiceReportItem[] }
-    >('/api/ocr/facturas', {
+    >('/api/v1/invoicing/facturas', {
       params: { mes },
     })
 
@@ -44,8 +44,8 @@ export interface ExportInvoicesParams {
 export async function exportInvoicesApi({ mes, formato }: ExportInvoicesParams): Promise<void> {
   const isCsv = formato === 'csv'
   const endpoint = isCsv
-    ? '/api/ocr/facturas/exportar'
-    : `/api/ocr/facturas/mes/${encodeURIComponent(mes)}/exportar`
+    ? '/api/v1/invoicing/facturas/exportar'
+    : `/api/v1/invoicing/facturas/mes/${encodeURIComponent(mes)}/exportar`
 
   const params = isCsv ? { mes, formato: 'csv' } : { formato: 'xlsx' }
 
@@ -58,7 +58,7 @@ export async function exportInvoicesApi({ mes, formato }: ExportInvoicesParams):
       })
     } catch (firstErr) {
       if (!isCsv) {
-        response = await reportsClient.get('/api/ocr/facturas/exportar', {
+        response = await reportsClient.get('/api/v1/invoicing/facturas/exportar', {
           params: { mes, formato: 'xlsx' },
           responseType: 'blob',
         })

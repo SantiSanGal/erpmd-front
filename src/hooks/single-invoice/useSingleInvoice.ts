@@ -1,6 +1,8 @@
 import { useState, useCallback, useEffect } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { uploadSingleInvoiceApi } from '@/api/single-invoice/single-invoice.api'
+import { INVOICES_QUERY_KEY } from '@/hooks/invoices/useInvoiceMutations'
+import { notifyApiError, notifySuccess } from '@/lib/notifications'
 import type { SingleInvoiceResult } from '@/types'
 
 export interface PreviewImage {
@@ -14,6 +16,7 @@ const MAX_IMAGE_SIZE = 15 * 1024 * 1024 // 15MB
 const ACCEPTED_EXTENSIONS = /\.(jpe?g|png|webp|heic|heif|avif|pdf)$/i
 
 export function useSingleInvoice() {
+  const queryClient = useQueryClient()
   const [images, setImages] = useState<PreviewImage[]>([])
   const [uploadProgress, setUploadProgress] = useState(0)
   const [warningMessage, setWarningMessage] = useState<string | null>(null)
@@ -25,6 +28,13 @@ export function useSingleInvoice() {
         files,
         onProgress: (percent) => setUploadProgress(percent),
       }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: INVOICES_QUERY_KEY })
+      notifySuccess('Factura procesada correctamente.')
+    },
+    onError: (err) => {
+      notifyApiError(err, 'No se pudo procesar la factura.')
+    },
   })
 
   // Limpieza de URLs blob al desmontar o modificar

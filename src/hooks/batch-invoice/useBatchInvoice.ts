@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { uploadBatchApi, getBatchStatusApi } from '@/api/batch-invoice/batch-invoice.api'
+import { INVOICES_QUERY_KEY } from '@/hooks/invoices/useInvoiceMutations'
 import type {
   BatchUploadResponse,
   BatchStatusResponse,
@@ -96,6 +97,14 @@ export function useBatchInvoice() {
         : item
     )
   }, [history, statusQuery.data, activeBatchId])
+
+  // Refrescar listado de facturas cuando un lote termina su procesamiento
+  useEffect(() => {
+    const estado = (statusQuery.data?.estado || '').toUpperCase()
+    if (estado === 'COMPLETED' || estado === 'COMPLETED_WITH_ERRORS') {
+      void queryClient.invalidateQueries({ queryKey: INVOICES_QUERY_KEY })
+    }
+  }, [statusQuery.data?.estado, queryClient])
 
   // Persistir en localStorage
   useEffect(() => {

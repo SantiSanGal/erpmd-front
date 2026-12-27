@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import {
   FileText,
+  Plus,
   Camera,
   Upload,
   Trash2,
@@ -26,6 +27,7 @@ import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { InvoiceThumbnailCard } from '@/components/invoice-thumbnail-card'
 import { CameraCaptureDialog } from '@/components/camera/CameraCaptureDialog'
+import { InvoiceFormDialog } from '@/components/invoices/InvoiceFormDialog'
 import { useSingleInvoice } from '@/hooks/single-invoice/useSingleInvoice'
 import { useIsMobileDevice } from '@/hooks/common/useIsMobileDevice'
 
@@ -49,6 +51,7 @@ export function SingleInvoicePage() {
   const [copiedRaw, setCopiedRaw] = useState(false)
   const [showRawJson, setShowRawJson] = useState(false)
   const [isCameraOpen, setIsCameraOpen] = useState(false)
+  const [isManualDialogOpen, setIsManualDialogOpen] = useState(false)
 
   const galleryInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
@@ -119,18 +122,32 @@ export function SingleInvoicePage() {
   return (
     <div className="space-y-6">
       {/* Encabezado */}
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary text-xs">
-            Carga Individual Instantánea
-          </Badge>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="outline" className="gap-1 border-primary/20 bg-primary/5 text-primary text-xs">
+              <FileText className="size-3" />
+              Carga Individual Instantánea
+            </Badge>
+          </div>
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Cargar Factura
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Sube una o más fotos de una misma factura, o agrega una nueva factura.
+          </p>
         </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Cargar Factura
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Sube una o más fotos de una misma factura.
-        </p>
+
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          onClick={() => setIsManualDialogOpen(true)}
+          className="gap-1.5 self-start sm:self-auto font-medium shadow-xs"
+        >
+          <Plus className="size-4" />
+          <span>Nueva Factura</span>
+        </Button>
       </div>
 
       {/* Alerta de advertencia o errores de archivo */}
@@ -609,6 +626,13 @@ export function SingleInvoicePage() {
         open={isCameraOpen}
         onOpenChange={setIsCameraOpen}
         onCapture={handleCameraCapture}
+      />
+
+      {/* Diálogo de alta rápida */}
+      <InvoiceFormDialog
+        open={isManualDialogOpen}
+        invoice={null}
+        onOpenChange={setIsManualDialogOpen}
       />
     </div>
   )

@@ -46,7 +46,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                   Facturitas
                 </span>
                 <p className="text-[11px] text-muted-foreground hidden sm:block">
-                  Gestión Inteligente de Comprobantes
+                  Gestión de Comprobantes
                 </p>
               </div>
             </div>

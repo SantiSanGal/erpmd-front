@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/context/theme-context'
 import { AuthProvider } from '@/context/auth-context'
 import { router } from '@/routes'
 import { PwaSplashScreen } from '@/components/pwa/PwaSplashScreen'
+import { Toaster } from '@/components/ui/sonner'
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <AuthProvider>
           <PwaSplashScreen />
           <RouterProvider router={router} />
+          <Toaster />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

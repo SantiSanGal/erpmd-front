@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { getInvoicesByMonthApi, exportInvoicesApi, type ExportInvoicesParams } from '@/api/reports/reports.api'
+import { notifyApiError, notifySuccess } from '@/lib/notifications'
 import type { InvoiceReportItem, ExportFormat, MonthSummary } from '@/types'
 
 const EMPTY_INVOICES: InvoiceReportItem[] = []
@@ -76,11 +77,12 @@ export function useReports() {
   const exportMutation = useMutation<void, Error, ExportInvoicesParams>({
     mutationFn: (params) => exportInvoicesApi(params),
     onSuccess: (_, variables) => {
-      setExportSuccess(`¡Reporte ${variables.formato.toUpperCase()} descargado con éxito!`)
-      setTimeout(() => {
-        setIsExportModalOpen(false)
-        setExportSuccess(null)
-      }, 1500)
+      notifySuccess(`Reporte ${variables.formato.toUpperCase()} descargado con éxito.`)
+      setIsExportModalOpen(false)
+      setExportSuccess(null)
+    },
+    onError: (err) => {
+      notifyApiError(err, 'No se pudo exportar el reporte.')
     },
   })
 

@@ -149,7 +149,7 @@ export function Sidebar({
   return (
     <>
       {/* Sidebar fijo para pantallas de escritorio (Desktop / Tablet horizontal) */}
-      <aside className="hidden md:block w-72 shrink-0 border-r bg-sidebar/50 backdrop-blur-xs min-h-[calc(100vh-4rem)]">
+      <aside className="hidden md:block w-72 shrink-0 border-r bg-sidebar/50 backdrop-blur-xs">
         {content}
       </aside>
 

@@ -2,11 +2,18 @@ export type NavigationTab = 'single' | 'batch' | 'reports'
 
 export type BatchStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'PARTIAL'
 
+export type InvoiceOrigin = 'OCR' | 'MANUAL'
+
 export interface SingleInvoiceResult {
   id?: string
   tracking_id?: string | null
+  usuario_id?: string | null
+  usuario_username?: string | null
+  usuario_email?: string | null
+  origen_carga?: InvoiceOrigin
   estado?: string
   timbrado?: string
+  fecha_vencimiento_timbrado?: string | null
   fecha?: string
   ruc_emisor?: string
   nombre_emisor?: string
@@ -95,13 +102,18 @@ export interface BatchHistoryItem {
 export interface InvoiceReportItem {
   id: string
   tracking_id: string | null
+  usuario_id?: string | null
+  usuario_username?: string | null
+  usuario_email?: string | null
+  origen_carga?: InvoiceOrigin
   estado: string
-  timbrado?: string
+  timbrado?: string | null
+  fecha_vencimiento_timbrado?: string | null
   fecha: string
   ruc_emisor: string
   nombre_emisor: string
-  ruc_receptor?: string
-  nombre_receptor?: string
+  ruc_receptor?: string | null
+  nombre_receptor?: string | null
   numero_factura: string
   total_factura: number
   total_iva: number
@@ -120,6 +132,22 @@ export interface InvoiceReportItem {
   numero?: string
   total?: number
   iva?: number
+}
+
+export interface InvoiceMutationPayload {
+  timbrado?: string | null
+  fecha_vencimiento_timbrado?: string | null
+  fecha: string
+  ruc_emisor: string
+  nombre_emisor: string
+  ruc_receptor?: string | null
+  nombre_receptor?: string | null
+  numero_factura: string
+  total_factura: number
+  total_iva?: number | null
+  iva_10?: number | null
+  iva_5?: number | null
+  exentas?: number | null
 }
 
 export interface MonthSummary {

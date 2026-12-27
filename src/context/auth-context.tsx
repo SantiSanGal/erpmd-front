@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { AuthContext, type AuthContextValue } from './auth-types'
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '@/api/client'
 import { useLoginMutation } from '@/hooks/auth/useLoginMutation'
@@ -10,6 +11,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const queryClient = useQueryClient()
   const [token, setToken] = React.useState<string | null>(() => {
     try {
       return localStorage.getItem(AUTH_TOKEN_KEY)
@@ -33,17 +35,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clearAuth = React.useCallback(() => {
     setToken(null)
     setUser(null)
+    queryClient.clear()
     try {
       localStorage.removeItem(AUTH_TOKEN_KEY)
       localStorage.removeItem(AUTH_USER_KEY)
     } catch {
       // LocalStorage access fallback
     }
-  }, [])
+  }, [queryClient])
 
   const login = React.useCallback(
     async (credentials: LoginCredentials) => {
       const data = await loginMutation.mutateAsync(credentials)
+      queryClient.clear()
       setToken(data.accessToken)
       setUser(data.user)
       try {
@@ -53,7 +57,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // LocalStorage access fallback
       }
     },
-    [loginMutation]
+    [loginMutation, queryClient]
   )
 
   const logout = React.useCallback(async () => {
