@@ -169,7 +169,7 @@ export function ExportModal({
               </Select>
               {format === 'xlsx' && (
                 <p className="text-[11px] text-muted-foreground">
-                  El archivo Excel anual incluye una pestaña separada por cada mes con facturas registradas.
+                  El archivo Excel anual incluye una hoja de resumen general y una pestaña por cada mes con facturas registradas.
                 </p>
               )}
             </div>
