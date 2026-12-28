@@ -162,4 +162,6 @@ export interface MonthSummary {
 
 export type ExportFormat = 'xlsx' | 'csv'
 
+export type ExportScope = 'month' | 'year'
+
 export * from './auth'

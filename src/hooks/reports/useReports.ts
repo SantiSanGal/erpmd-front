@@ -3,7 +3,7 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { getInvoicesByMonthApi, exportInvoicesApi, type ExportInvoicesParams } from '@/api/reports/reports.api'
 import { useAuth } from '@/hooks/auth/useAuth'
 import { notifyApiError, notifySuccess } from '@/lib/notifications'
-import type { InvoiceReportItem, ExportFormat, MonthSummary } from '@/types'
+import type { InvoiceReportItem, ExportFormat, ExportScope, MonthSummary } from '@/types'
 
 const EMPTY_INVOICES: InvoiceReportItem[] = []
 
@@ -34,15 +34,25 @@ export function shiftMonthWithMax(current: string, offset: number, maxMonth: str
   return calculated
 }
 
+export interface OpenExportModalOptions {
+  scope?: ExportScope
+  month?: string
+  year?: string
+  format?: ExportFormat
+}
+
 export function useReports() {
   const { user, token } = useAuth()
   const currentMonth = useMemo(() => getCurrentMonth(), [])
+  const currentYear = useMemo(() => currentMonth.slice(0, 4), [currentMonth])
   const [selectedMonth, setSelectedMonthState] = useState<string>(currentMonth)
   const [searchQuery, setSearchQuery] = useState('')
 
   // Estado para el modal de exportación
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [exportScope, setExportScope] = useState<ExportScope>('month')
   const [exportMonth, setExportMonthState] = useState<string>(currentMonth)
+  const [exportYear, setExportYearState] = useState<string>(currentYear)
   const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx')
   const [exportSuccess, setExportSuccess] = useState<string | null>(null)
 
@@ -69,6 +79,17 @@ export function useReports() {
     [currentMonth]
   )
 
+  const setExportYear = useCallback(
+    (year: string) => {
+      if (year > currentYear) {
+        setExportYearState(currentYear)
+      } else {
+        setExportYearState(year)
+      }
+    },
+    [currentYear]
+  )
+
   // Query TanStack Query para obtener las facturas del mes del usuario autenticado
   const invoicesQuery = useQuery<InvoiceReportItem[], Error>({
     queryKey: ['invoices', user?.id ?? 'anonymous', selectedMonth],
@@ -76,11 +97,15 @@ export function useReports() {
     enabled: Boolean(token),
   })
 
-  // Mutación TanStack Query para exportar a Excel / CSV
+  // Mutación TanStack Query para exportar a Excel / CSV (mensual o anual)
   const exportMutation = useMutation<void, Error, ExportInvoicesParams>({
     mutationFn: (params) => exportInvoicesApi(params),
     onSuccess: (_, variables) => {
-      notifySuccess(`Reporte ${variables.formato.toUpperCase()} descargado con éxito.`)
+      const label =
+        variables.scope === 'year'
+          ? `Reporte anual ${variables.periodo} (${variables.formato.toUpperCase()})`
+          : `Reporte ${variables.periodo} (${variables.formato.toUpperCase()})`
+      notifySuccess(`${label} descargado con éxito.`)
       setIsExportModalOpen(false)
       setExportSuccess(null)
     },
@@ -154,24 +179,38 @@ export function useReports() {
   }, [canGoNext, currentMonth])
 
   const openExportModal = useCallback(
-    (month?: string) => {
-      setExportMonth(month || selectedMonth)
+    (options?: string | OpenExportModalOptions) => {
+      const normalized: OpenExportModalOptions =
+        typeof options === 'string' ? { month: options } : (options ?? {})
+
+      const targetMonth = normalized.month || selectedMonth
+      const targetYear = normalized.year || targetMonth.slice(0, 4)
+
+      setExportScope(normalized.scope ?? 'month')
+      setExportMonth(targetMonth)
+      setExportYear(targetYear)
+      if (normalized.format) {
+        setExportFormat(normalized.format)
+      }
       exportMutation.reset()
       setExportSuccess(null)
       setIsExportModalOpen(true)
     },
-    [selectedMonth, setExportMonth, exportMutation]
+    [selectedMonth, setExportMonth, setExportYear, exportMutation]
   )
 
   const handleExport = useCallback(() => {
+    const periodo = exportScope === 'year' ? exportYear : exportMonth
     exportMutation.mutate({
-      mes: exportMonth,
+      periodo,
+      scope: exportScope,
       formato: exportFormat,
     })
-  }, [exportMonth, exportFormat, exportMutation])
+  }, [exportScope, exportYear, exportMonth, exportFormat, exportMutation])
 
   return {
     currentMonth,
+    currentYear,
     selectedMonth,
     setSelectedMonth,
     canGoNext,
@@ -189,8 +228,12 @@ export function useReports() {
     // Modal de exportación
     isExportModalOpen,
     setIsExportModalOpen,
+    exportScope,
+    setExportScope,
     exportMonth,
     setExportMonth,
+    exportYear,
+    setExportYear,
     exportFormat,
     setExportFormat,
     isExporting: exportMutation.isPending,

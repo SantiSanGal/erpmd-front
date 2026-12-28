@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Coins,
   ShieldAlert,
+  CalendarRange,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
@@ -94,8 +95,12 @@ export function ReportsPage() {
     // Modal de exportación
     isExportModalOpen,
     setIsExportModalOpen,
+    exportScope,
+    setExportScope,
     exportMonth,
     setExportMonth,
+    exportYear,
+    setExportYear,
     exportFormat,
     setExportFormat,
     isExporting,
@@ -414,10 +419,13 @@ export function ReportsPage() {
               type="button"
               variant="outline"
               size="xs"
-              onClick={() => {
-                setExportFormat('xlsx')
-                openExportModal(selectedMonth)
-              }}
+              onClick={() =>
+                openExportModal({
+                  scope: 'month',
+                  month: selectedMonth,
+                  format: 'xlsx',
+                })
+              }
               className="gap-1 text-xs hidden sm:inline-flex"
             >
               <FileSpreadsheet className="size-3 text-emerald-600" /> Excel
@@ -426,13 +434,32 @@ export function ReportsPage() {
               type="button"
               variant="outline"
               size="xs"
-              onClick={() => {
-                setExportFormat('csv')
-                openExportModal(selectedMonth)
-              }}
+              onClick={() =>
+                openExportModal({
+                  scope: 'month',
+                  month: selectedMonth,
+                  format: 'csv',
+                })
+              }
               className="gap-1 text-xs hidden sm:inline-flex"
             >
               <FileText className="size-3 text-teal-600 dark:text-teal-400" /> CSV
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() =>
+                openExportModal({
+                  scope: 'year',
+                  year: selectedYear,
+                  format: 'xlsx',
+                })
+              }
+              className="gap-1 text-xs hidden sm:inline-flex"
+              title={`Exportar reporte anual completo de ${selectedYear}`}
+            >
+              <CalendarRange className="size-3 text-primary" /> Anual {selectedYear}
             </Button>
           </div>
         </CardHeader>
@@ -691,12 +718,18 @@ export function ReportsPage() {
         </CardContent>
       </Card>
 
-      {/* Modal de Exportación (mes y formato Excel/CSV) */}
+      {/* Modal de Exportación (mensual o anual en Excel/CSV) */}
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
+        scope={exportScope}
+        onScopeChange={setExportScope}
         month={exportMonth}
+        maxMonth={currentMonth}
         onMonthChange={setExportMonth}
+        year={exportYear}
+        availableYears={availableYears}
+        onYearChange={setExportYear}
         format={exportFormat}
         onFormatChange={setExportFormat}
         onExport={handleExport}

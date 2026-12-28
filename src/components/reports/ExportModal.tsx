@@ -1,4 +1,13 @@
-import { FileSpreadsheet, FileText, Download, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import {
+  FileSpreadsheet,
+  FileText,
+  Download,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Calendar,
+  CalendarRange,
+} from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -10,13 +19,26 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import type { ExportFormat } from '@/types'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import type { ExportFormat, ExportScope } from '@/types'
 
 interface ExportModalProps {
   isOpen: boolean
   onClose: () => void
+  scope: ExportScope
+  onScopeChange: (scope: ExportScope) => void
   month: string
+  maxMonth: string
   onMonthChange: (month: string) => void
+  year: string
+  availableYears: string[]
+  onYearChange: (year: string) => void
   format: ExportFormat
   onFormatChange: (format: ExportFormat) => void
   onExport: () => void
@@ -28,8 +50,14 @@ interface ExportModalProps {
 export function ExportModal({
   isOpen,
   onClose,
+  scope,
+  onScopeChange,
   month,
+  maxMonth,
   onMonthChange,
+  year,
+  availableYears,
+  onYearChange,
   format,
   onFormatChange,
   onExport,
@@ -37,6 +65,9 @@ export function ExportModal({
   error,
   success,
 }: ExportModalProps) {
+  const isYearScope = scope === 'year'
+  const hasSelectedPeriod = isYearScope ? Boolean(year) : Boolean(month)
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -48,7 +79,7 @@ export function ExportModal({
             <div>
               <DialogTitle>Exportar Reporte de Facturas</DialogTitle>
               <DialogDescription>
-                Descarga los comprobantes del mes en formato Excel o CSV
+                Descarga los comprobantes del mes o del año completo en Excel o CSV
               </DialogDescription>
             </div>
           </div>
@@ -70,20 +101,79 @@ export function ExportModal({
             </Alert>
           )}
 
-          {/* Selección de Mes */}
+          {/* Alcance del reporte: Mes o Año completo */}
           <div className="space-y-1.5">
-            <label htmlFor="export-month" className="text-xs font-semibold text-foreground">
-              Mes a exportar
-            </label>
-            <Input
-              id="export-month"
-              type="month"
-              value={month}
-              onChange={(e) => onMonthChange(e.target.value)}
-              className="text-sm font-medium"
-              disabled={isExporting}
-            />
+            <label className="text-xs font-semibold text-foreground">Período a exportar</label>
+            <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/40 p-1">
+              <button
+                type="button"
+                onClick={() => onScopeChange('month')}
+                disabled={isExporting}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all outline-none ${
+                  !isYearScope
+                    ? 'bg-background text-foreground shadow-xs ring-1 ring-border'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Calendar className="size-3.5" />
+                Mes específico
+              </button>
+              <button
+                type="button"
+                onClick={() => onScopeChange('year')}
+                disabled={isExporting}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all outline-none ${
+                  isYearScope
+                    ? 'bg-background text-foreground shadow-xs ring-1 ring-border'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <CalendarRange className="size-3.5" />
+                Año completo
+              </button>
+            </div>
           </div>
+
+          {/* Selector de Mes o Año según el alcance */}
+          {!isYearScope ? (
+            <div className="space-y-1.5">
+              <label htmlFor="export-month" className="text-xs font-semibold text-foreground">
+                Mes a exportar
+              </label>
+              <Input
+                id="export-month"
+                type="month"
+                value={month}
+                max={maxMonth}
+                onChange={(e) => onMonthChange(e.target.value)}
+                className="text-sm font-medium"
+                disabled={isExporting}
+              />
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <label htmlFor="export-year" className="text-xs font-semibold text-foreground">
+                Año a exportar
+              </label>
+              <Select value={year} onValueChange={onYearChange} disabled={isExporting}>
+                <SelectTrigger id="export-year" className="w-full text-sm font-medium">
+                  <SelectValue placeholder="Seleccionar año" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableYears.map((yr) => (
+                    <SelectItem key={yr} value={yr}>
+                      Año completo {yr}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {format === 'xlsx' && (
+                <p className="text-[11px] text-muted-foreground">
+                  El archivo Excel anual incluye una pestaña separada por cada mes con facturas registradas.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Selección de Formato */}
           <div className="space-y-2">
@@ -111,7 +201,9 @@ export function ExportModal({
                 </div>
                 <div>
                   <p className="font-semibold text-xs text-foreground">Microsoft Excel</p>
-                  <p className="text-[10px] text-muted-foreground">Archivo .xlsx</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {isYearScope ? 'Pestañas por mes (.xlsx)' : 'Archivo .xlsx'}
+                  </p>
                 </div>
               </button>
 
@@ -156,7 +248,7 @@ export function ExportModal({
           <Button
             type="button"
             onClick={onExport}
-            disabled={isExporting || !month}
+            disabled={isExporting || !hasSelectedPeriod}
             className="gap-2 font-medium"
           >
             {isExporting ? (
@@ -167,7 +259,9 @@ export function ExportModal({
             ) : (
               <>
                 <Download className="size-4" />
-                Descargar {format.toUpperCase()}
+                {isYearScope
+                  ? `Descargar ${format.toUpperCase()} (${year})`
+                  : `Descargar ${format.toUpperCase()}`}
               </>
             )}
           </Button>
