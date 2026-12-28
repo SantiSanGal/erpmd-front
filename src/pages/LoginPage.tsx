@@ -22,7 +22,7 @@ import { useTheme } from '@/hooks/common/useTheme'
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login, isAuthenticated, isLoading } = useAuth()
+  const { login, isAuthenticated, isLoading, isCheckingSession } = useAuth()
   const { resolvedTheme, toggleTheme } = useTheme()
 
   const [identifier, setIdentifier] = useState('')
@@ -30,13 +30,13 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Redirigir si ya está autenticado
+  // Redirigir si ya está autenticado con sesión verificada
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && !isCheckingSession) {
       const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/'
       navigate(from, { replace: true })
     }
-  }, [isAuthenticated, navigate, location.state])
+  }, [isAuthenticated, isCheckingSession, navigate, location.state])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()

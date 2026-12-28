@@ -6,6 +6,7 @@ export interface AuthContextValue {
   token: string | null
   isAuthenticated: boolean
   isLoading: boolean
+  isCheckingSession: boolean
   login: (credentials: LoginCredentials) => Promise<void>
   logout: () => Promise<void>
 }

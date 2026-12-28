@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { getInvoicesByMonthApi, exportInvoicesApi, type ExportInvoicesParams } from '@/api/reports/reports.api'
+import { useAuth } from '@/hooks/auth/useAuth'
 import { notifyApiError, notifySuccess } from '@/lib/notifications'
 import type { InvoiceReportItem, ExportFormat, MonthSummary } from '@/types'
 
@@ -34,6 +35,7 @@ export function shiftMonthWithMax(current: string, offset: number, maxMonth: str
 }
 
 export function useReports() {
+  const { user, token } = useAuth()
   const currentMonth = useMemo(() => getCurrentMonth(), [])
   const [selectedMonth, setSelectedMonthState] = useState<string>(currentMonth)
   const [searchQuery, setSearchQuery] = useState('')
@@ -67,10 +69,11 @@ export function useReports() {
     [currentMonth]
   )
 
-  // Query TanStack Query para obtener las facturas del mes
+  // Query TanStack Query para obtener las facturas del mes del usuario autenticado
   const invoicesQuery = useQuery<InvoiceReportItem[], Error>({
-    queryKey: ['invoices', selectedMonth],
+    queryKey: ['invoices', user?.id ?? 'anonymous', selectedMonth],
     queryFn: () => getInvoicesByMonthApi(selectedMonth),
+    enabled: Boolean(token),
   })
 
   // Mutación TanStack Query para exportar a Excel / CSV

@@ -106,7 +106,8 @@ export function BatchInvoicePage() {
       {/* Encabezado */}
       <div>
         <div className="flex items-center gap-2 mb-1">
-          <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary text-xs">
+          <Badge variant="outline" className="gap-1 border-primary/20 bg-primary/5 text-primary text-xs">
+            <Layers className="size-3" />
             Procesamiento en Batch
           </Badge>
         </div>

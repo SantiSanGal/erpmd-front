@@ -29,9 +29,17 @@ export interface LogoutResponse {
   message: string
 }
 
+export interface SessionStatusResponse {
+  active: boolean
+  jti: string
+  expiresAt: string
+  user: User
+}
+
 export interface AuthState {
   user: User | null
   token: string | null
   isAuthenticated: boolean
   isLoading: boolean
+  isCheckingSession: boolean
 }

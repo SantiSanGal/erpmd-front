@@ -419,67 +419,181 @@ export function SingleInvoicePage() {
         /* Zona de carga y selección de imágenes */
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="size-4 text-muted-foreground" />
-                  Imágenes de la Factura
-                </CardTitle>
-                <CardDescription>
-                  Puedes añadir varias imágenes de la misma factura (página 1, página 2, etc.)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Inputs ocultos para Galería y Cámara */}
-                <input
-                  ref={galleryInputRef}
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-                <input
-                  ref={cameraInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
+            {/* Inputs ocultos para Galería y Cámara */}
+            <input
+              ref={galleryInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={handleFileChange}
+            />
 
-                {/* Dropzone interactiva */}
-                <div
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/80 bg-muted/10 p-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/20"
-                >
-                  <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3 shadow-xs">
-                    <Upload className="size-7" />
+            {images.length === 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <FileText className="size-4 text-muted-foreground" />
+                    Imágenes de la Factura
+                  </CardTitle>
+                  <CardDescription>
+                    Puedes añadir varias imágenes de la misma factura (página 1, página 2, etc.)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Dropzone interactiva */}
+                  <div
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/80 bg-muted/10 p-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/20"
+                  >
+                    <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3 shadow-xs">
+                      <Upload className="size-7" />
+                    </div>
+
+                    <p className="font-heading text-base font-semibold text-foreground">
+                      Arrastra tus fotos aquí
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+                      Soporta JPG, PNG, WEBP, HEIC de hasta 15MB por archivo.
+                    </p>
+
+                    {/* Botones de acción para móvil y desktop */}
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => galleryInputRef.current?.click()}
+                        disabled={isProcessing}
+                        className="gap-1.5"
+                      >
+                        <Upload className="size-3.5" />
+                        Seleccionar Archivos
+                      </Button>
+
+                      {/* El botón de tomar foto solo se renderiza si se detecta un dispositivo móvil */}
+                      {isMobileDevice && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={openCamera}
+                          disabled={isProcessing}
+                          className="gap-1.5"
+                        >
+                          <Camera className="size-3.5" />
+                          Tomar Foto (Cámara)
+                        </Button>
+                      )}
+                    </div>
                   </div>
-
-                  <p className="font-heading text-base font-semibold text-foreground">
-                    Arrastra tus fotos aquí
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                    Soporta JPG, PNG, WEBP, HEIC de hasta 15MB por archivo.
-                  </p>
-
-                  {/* Botones de acción para móvil y desktop */}
-                  <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+                </CardContent>
+              </Card>
+            ) : (
+              /* Vista compacta cuando ya hay factura(s) cargada(s): oculta la zona cuadrada y prioriza Procesar */
+              <Card onDrop={handleDrop} onDragOver={handleDragOver}>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <FileText className="size-4 text-muted-foreground shrink-0" />
+                        <span>Fotos seleccionadas ({images.length})</span>
+                      </CardTitle>
+                      <Badge variant="secondary" className="text-[11px] font-mono shrink-0">
+                        {(images.reduce((acc, it) => acc + it.size, 0) / (1024 * 1024)).toFixed(2)} MB
+                      </Badge>
+                    </div>
                     <Button
                       type="button"
-                      variant="default"
+                      variant="ghost"
+                      size="xs"
+                      onClick={clearAll}
+                      disabled={isProcessing}
+                      className="text-muted-foreground hover:text-destructive shrink-0"
+                    >
+                      <Trash2 className="size-3 mr-1" />
+                      {images.length === 1 ? 'Quitar' : 'Limpiar todas'}
+                    </Button>
+                  </div>
+                  <CardDescription>
+                    Factura lista para procesar. Si tiene más páginas, puedes añadirlas abajo.
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="space-y-4">
+                  {/* Listado de miniaturas añadidas */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {images.map((img, index) => (
+                      <InvoiceThumbnailCard
+                        key={img.id}
+                        img={img}
+                        index={index}
+                        isProcessing={isProcessing}
+                        onRemove={removeImage}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Progreso de subida */}
+                  {isProcessing && (
+                    <div className="space-y-2 rounded-xl border bg-muted/30 p-4">
+                      <div className="flex items-center justify-between text-xs font-medium">
+                        <span className="flex items-center gap-2">
+                          <Loader2 className="size-3.5 animate-spin text-primary" />
+                          Subiendo y procesando comprobante…
+                        </span>
+                        <span className="tabular-nums font-mono text-muted-foreground">
+                          {uploadProgress}%
+                        </span>
+                      </div>
+                      <Progress value={uploadProgress || 65} className="h-2" />
+                      <p className="text-[11px] text-muted-foreground">
+                        Analizando la estructura del comprobante y extrayendo montos, fechas e ítems.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Botón principal inmediato en móvil / tablet */}
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-full gap-2 font-medium lg:hidden"
+                    disabled={isProcessing}
+                    onClick={processInvoice}
+                  >
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        Procesando Factura…
+                      </>
+                    ) : (
+                      'Procesar Factura'
+                    )}
+                  </Button>
+
+                  {/* Acciones secundarias compactas para páginas adicionales */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
+                    <Button
+                      type="button"
+                      variant="outline"
                       size="sm"
                       onClick={() => galleryInputRef.current?.click()}
                       disabled={isProcessing}
-                      className="gap-1.5"
+                      className="gap-1.5 text-xs"
                     >
-                      <Upload className="size-3.5" />
-                      Seleccionar Archivos
+                      <Plus className="size-3.5" />
+                      Agregar otra página
                     </Button>
 
-                    {/* El botón de tomar foto solo se renderiza si se detecta un dispositivo móvil */}
                     {isMobileDevice && (
                       <Button
                         type="button"
@@ -487,73 +601,20 @@ export function SingleInvoicePage() {
                         size="sm"
                         onClick={openCamera}
                         disabled={isProcessing}
-                        className="gap-1.5"
+                        className="gap-1.5 text-xs"
                       >
                         <Camera className="size-3.5" />
-                        Tomar Foto (Cámara)
+                        Tomar otra foto
                       </Button>
                     )}
                   </div>
-                </div>
-
-                {/* Progreso de subida */}
-                {isProcessing && (
-                  <div className="space-y-2 rounded-xl border bg-muted/30 p-4">
-                    <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="size-3.5 animate-spin text-primary" />
-                        Subiendo y procesando comprobante…
-                      </span>
-                      <span className="tabular-nums font-mono text-muted-foreground">
-                        {uploadProgress}%
-                      </span>
-                    </div>
-                    <Progress value={uploadProgress || 65} className="h-2" />
-                    <p className="text-[11px] text-muted-foreground">
-                      Analizando la estructura del comprobante y extrayendo montos, fechas e ítems.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Listado de miniaturas añadidas */}
-            {images.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-foreground">
-                    Fotos seleccionadas ({images.length})
-                  </h3>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={clearAll}
-                    disabled={isProcessing}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="size-3 mr-1" />
-                    Limpiar todas
-                  </Button>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                  {images.map((img, index) => (
-                    <InvoiceThumbnailCard
-                      key={img.id}
-                      img={img}
-                      index={index}
-                      isProcessing={isProcessing}
-                      onRemove={removeImage}
-                    />
-                  ))}
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             )}
           </div>
 
-          {/* Panel Lateral: Acción y Resumen */}
-          <div className="space-y-4">
+          {/* Panel Lateral: Acción y Resumen (en móvil se oculta cuando ya hay foto cargada para priorizar el botón Procesar) */}
+          <div className={images.length > 0 ? 'hidden lg:block space-y-4' : 'space-y-4'}>
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm">Resumen de Carga</CardTitle>
